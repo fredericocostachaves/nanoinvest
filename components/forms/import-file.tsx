@@ -47,6 +47,16 @@ export function ImportFileButton() {
             Sub-tipo, CNPJ, Cotação. Se houver cabeçalho, os nomes são reconhecidos automaticamente.
           </p>
 
+          <p className="text-xs">
+            <a
+              href="/modelo-importacao.csv"
+              download="modelo-importacao.csv"
+              className="font-medium text-emerald-600 hover:underline"
+            >
+              Baixar modelo (CSV)
+            </a>
+          </p>
+
           {state.message && (
             <p
               className={`text-sm ${state.ok ? "text-emerald-600" : "text-red-600"}`}
