@@ -8,6 +8,7 @@ import { assets, purchases, sales, dividends } from "./schema";
 import { ASSET_CLASSES, type AssetClass, type AssetInput } from "./finance";
 import { DEFAULT_ASSETS } from "./seed-assets";
 import { eq, and } from "drizzle-orm";
+import { parseCatalogBuffer } from "./parse-assets";
 
 export type ActionState = { ok: boolean; message: string };
 
@@ -132,6 +133,50 @@ export async function clearAllData(_prev: ActionState, _fd: FormData): Promise<A
     return ok("Todos os dados da carteira foram apagados.");
   } catch (e) {
     return err((e as Error).message || "Erro ao apagar os dados.");
+  }
+}
+
+export async function importAssetsFile(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ownerId = await requireOwner();
+    const file = fd.get("file");
+    if (!(file instanceof File)) return err("Nenhum arquivo selecionado.");
+    if (file.size === 0) return err("O arquivo está vazio.");
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const parsed = await parseCatalogBuffer(buffer, file.name);
+
+    const withCode = parsed.filter((a) => a.code);
+    if (withCode.length === 0) {
+      return err(
+        "Nenhum ativo encontrado. Confira se a coluna de Código existe (ex.: HCTR11).",
+      );
+    }
+
+    let created = 0;
+    let skipped = 0;
+    for (const a of withCode) {
+      const existing = await db.query.assets.findFirst({
+        where: and(eq(assets.code, a.code), eq(assets.ownerId, ownerId)),
+      });
+      if (existing) {
+        skipped++;
+        continue;
+      }
+      await db.insert(assets).values({
+        ...a,
+        ownerId,
+        assetClass: a.assetClass ?? "FII",
+        currentPrice: a.currentPrice === null ? null : String(a.currentPrice),
+      });
+      created++;
+    }
+
+    revalidatePath("/dashboard");
+    const note = skipped > 0 ? ` (${skipped} ${skipped === 1 ? "já existia" : "já existiam"})` : "";
+    return ok(`${created} ${created === 1 ? "ativo importado" : "ativos importados"}${note}.`);
+  } catch (e) {
+    return err((e as Error).message || "Erro ao importar o arquivo.");
   }
 }
 

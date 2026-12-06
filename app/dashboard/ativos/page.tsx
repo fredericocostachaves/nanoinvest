@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Field, Grid } from "@/components/forms/field";
 import { FormModal } from "@/components/forms/form-modal";
 import { ImportCatalogButton } from "@/components/forms/import-catalog";
+import { ImportFileButton } from "@/components/forms/import-file";
 import { QuickQuote } from "@/components/forms/quick-quote";
 import { DeleteButton } from "@/components/delete-button";
 
@@ -73,6 +74,7 @@ export default async function AtivosPage() {
         </div>
         <div className="flex items-center gap-2">
           <ImportCatalogButton />
+          <ImportFileButton />
           <FormModal
             action={addAsset}
             title="Adicionar ativo"
