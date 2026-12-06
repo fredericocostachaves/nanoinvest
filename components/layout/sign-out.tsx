@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 
 export function SignOutButton() {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   return (
@@ -14,8 +16,13 @@ export function SignOutButton() {
       disabled={pending}
       onClick={async () => {
         setPending(true);
-        await authClient.signOut({ callbackURL: "/" });
-        setPending(false);
+        try {
+          await authClient.signOut({ callbackURL: "/" });
+          router.refresh();
+          router.push("/");
+        } catch {
+          setPending(false);
+        }
       }}
     >
       {pending ? "Saindo…" : "Sair"}
