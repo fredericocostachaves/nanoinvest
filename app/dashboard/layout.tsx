@@ -7,6 +7,10 @@ import { SignOutButton } from "@/components/layout/sign-out";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
 export default async function DashboardLayout({
   children,
 }: {
