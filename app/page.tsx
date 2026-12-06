@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
+const APP_URL =
+  process.env.NEXT_PUBLIC_APP_URL || "https://nanoinvest.vercel.app";
+
 const features = [
   { title: "Preço médio automático", desc: "O custo unitário é recalculado a cada compra, incluindo taxas de liquidação e bolsa." },
   { title: "Vendas com IR", desc: "Lucro, prejuízo, IRRF de FII (0,005%), compensação de prejuízos e IRPF de 20% calculados automaticamente." },
@@ -11,8 +14,21 @@ const features = [
 ];
 
 export default function Home() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "NanoInvest",
+    url: APP_URL,
+    description:
+      "Gestão de investimentos em renda variável — FII, ETF e ações com preço médio, compensação de prejuízos e IR calculados automaticamente.",
+    inLanguage: "pt-BR",
+  };
   return (
     <div className="flex flex-col min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
