@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,14 +29,22 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading("cred");
     setError("");
-    const { error } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-      callbackURL: "/dashboard",
-    });
-    if (error) {
-      setError(error.message ?? "Não foi possível criar a conta.");
+    try {
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        setError(error.message ?? "Não foi possível criar a conta.");
+        setLoading(null);
+      } else {
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } catch {
+      setError("Não foi possível conectar ao servidor. Tente novamente.");
       setLoading(null);
     }
   };
