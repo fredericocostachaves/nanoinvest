@@ -14,11 +14,15 @@ export const auth = betterAuth({
   session: {
     cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
+  baseURL: process.env.BETTER_AUTH_URL || undefined,
   trustedOrigins: [
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     ...(process.env.NEXT_PUBLIC_APP_URL
-      ? []
-      : ["http://localhost:3000"]),
+      ? [process.env.NEXT_PUBLIC_APP_URL]
+      : []),
+    ...(process.env.BETTER_AUTH_URL
+      ? [process.env.BETTER_AUTH_URL]
+      : []),
+    "http://localhost:3000",
   ],
   plugins: [nextCookies()],
 });
