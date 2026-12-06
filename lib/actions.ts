@@ -121,6 +121,20 @@ export async function importDefaultAssets(_prev: ActionState, _fd: FormData): Pr
   }
 }
 
+export async function clearAllData(_prev: ActionState, _fd: FormData): Promise<ActionState> {
+  try {
+    const ownerId = await requireOwner();
+    await db.delete(dividends).where(eq(dividends.ownerId, ownerId));
+    await db.delete(sales).where(eq(sales.ownerId, ownerId));
+    await db.delete(purchases).where(eq(purchases.ownerId, ownerId));
+    await db.delete(assets).where(eq(assets.ownerId, ownerId));
+    revalidatePath("/dashboard");
+    return ok("Todos os dados da carteira foram apagados.");
+  } catch (e) {
+    return err((e as Error).message || "Erro ao apagar os dados.");
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Purchases
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { SideNav } from "@/components/layout/nav";
 import { SignOutButton } from "@/components/layout/sign-out";
+import { ClearAllButton } from "@/components/forms/clear-all";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,7 @@ export default async function DashboardLayout({
           </Link>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-slate-600 sm:block">{session.user.email}</span>
+            <ClearAllButton />
             <SignOutButton />
           </div>
         </header>
