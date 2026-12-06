@@ -56,6 +56,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    google: "nUsKOpowgCguDpHDrguEtdhlhrHlF6NNn8rliUCPfLk",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
