@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { auth } from "./auth";
 import { db } from "./db";
 import { assets, purchases, sales, dividends } from "./schema";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 import {
   computeReport,
   computeSaleTaxes,
@@ -12,6 +12,28 @@ import {
   type DividendInput,
   type AssetClass,
 } from "./finance";
+
+export interface PortfolioCounts {
+  assets: number;
+  purchases: number;
+  sales: number;
+  dividends: number;
+}
+
+export async function loadCounts(userId: string): Promise<PortfolioCounts> {
+  const [a, p, s, d] = await Promise.all([
+    db.select({ c: count() }).from(assets).where(eq(assets.ownerId, userId)),
+    db.select({ c: count() }).from(purchases).where(eq(purchases.ownerId, userId)),
+    db.select({ c: count() }).from(sales).where(eq(sales.ownerId, userId)),
+    db.select({ c: count() }).from(dividends).where(eq(dividends.ownerId, userId)),
+  ]);
+  return {
+    assets: a[0]?.c ?? 0,
+    purchases: p[0]?.c ?? 0,
+    sales: s[0]?.c ?? 0,
+    dividends: d[0]?.c ?? 0,
+  };
+}
 
 export interface UserData {
   userId: string;

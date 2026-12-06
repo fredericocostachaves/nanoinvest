@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { loadCounts } from "@/lib/data";
 import { SideNav } from "@/components/layout/nav";
 import { SignOutButton } from "@/components/layout/sign-out";
 import { ClearAllButton } from "@/components/forms/clear-all";
@@ -19,6 +20,8 @@ export default async function DashboardLayout({
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect("/login");
+
+  const counts = await loadCounts(session.user.id);
 
   const initial = (session.user.name ?? "").charAt(0).toUpperCase() || "U";
 
@@ -65,7 +68,7 @@ export default async function DashboardLayout({
           </Link>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-slate-600 sm:block">{session.user.email}</span>
-            <ClearAllButton />
+            <ClearAllButton counts={counts} />
             <SignOutButton />
           </div>
         </header>
