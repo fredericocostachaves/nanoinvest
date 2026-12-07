@@ -89,6 +89,15 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row">
           <p className="text-sm text-slate-500">© 2026 NanoInvest. Controle de renda variável.</p>
           <p className="text-sm text-slate-400">Acesse com sua conta Google.</p>
+          <p className="text-sm text-slate-400">
+            Contato:{" "}
+            <a
+              href="mailto:fcostachaves@gmail.com"
+              className="text-slate-500 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-emerald-600 hover:decoration-emerald-300"
+            >
+              fcostachaves@gmail.com
+            </a>
+          </p>
         </div>
       </footer>
     </div>
